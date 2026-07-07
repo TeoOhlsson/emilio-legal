@@ -3,20 +3,284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emilio — juridik & support</title>
+<title>Emilio — lugn koll på din bebis rytm</title>
+<meta name="description" content="Logga mat, sömn och blöjor med ett tryck och se dygnet som en levande ring. Dela med medförälder, mormor och barnvakt — byggd för trötta föräldrar klockan 03.">
+<meta property="og:title" content="Emilio — lugn koll på din bebis rytm">
+<meta property="og:description" content="Dygnsringen visar barnets rytm som lugn, inte som en instrumentpanel. Loggning och hela er historik är gratis, för alltid.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='none' stroke='%23a99bc8' stroke-width='9'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23e8a87c'/%3E%3C/svg%3E">
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-         max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem;
-         color: #2b2a33; background: #faf9f7; line-height: 1.7; }
-  h1 { font-size: 1.7rem; }
-  a { display: block; margin: .35rem 0; }
+  :root {
+    --bg: #faf9f7; --surface: #ffffff; --sunken: #f1efeb;
+    --ink: #2b2a33; --ink2: #5c5a66; --ink3: #8b8894;
+    --sleep: #a99bc8; --sleep-deep: #7a6aa3; --sleep-tint: #eeeaf6;
+    --feed: #e8a87c; --feed-deep: #c97f4e; --feed-tint: #faeee4;
+    --diaper: #9bbfa0; --diaper-deep: #6d9873; --diaper-tint: #e9f2ea;
+    --hairline: #e6e3dd; --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16161a; --surface: #1f1e24; --sunken: #26252c;
+      --ink: #efedf3; --ink2: #b5b2bf; --ink3: #817e8c;
+      --sleep-tint: #262033; --feed-tint: #322618; --diaper-tint: #1d2a1f;
+      --hairline: #2e2d35;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: "New York", Georgia, "Times New Roman", serif; }
+  .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.4rem; }
+
+  header.site { padding: 1.2rem 0; }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-size: 1.25rem; font-weight: 600; text-decoration: none; color: var(--ink); }
+  nav a { color: var(--ink2); text-decoration: none; margin-left: 1.2rem; font-size: .95rem; }
+  nav a:hover { color: var(--ink); }
+
+  .hero { padding: 3.5rem 0 3rem; display: grid; grid-template-columns: 1.1fr .9fr;
+          gap: 2.5rem; align-items: center; }
+  @media (max-width: 44rem) { .hero { grid-template-columns: 1fr; text-align: center; }
+    .hero .ringwrap { order: -1; } }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; font-weight: 600; }
+  .hero p.lead { margin-top: 1rem; font-size: 1.15rem; color: var(--ink2); }
+  .cta { margin-top: 1.8rem; display: flex; gap: .8rem; flex-wrap: wrap; }
+  @media (max-width: 44rem) { .cta { justify-content: center; } }
+  .btn { display: inline-block; padding: .8rem 1.5rem; border-radius: 999px;
+         text-decoration: none; font-weight: 600; font-size: 1rem; }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.ghost { color: var(--ink2); border: 1px solid var(--hairline); }
+  .soon { font-size: .8rem; color: var(--ink3); margin-top: .5rem; width: 100%; }
+
+  .ringwrap { display: flex; justify-content: center; }
+  .ring { width: min(320px, 78vw); height: auto; }
+
+  section { padding: 2.6rem 0; }
+  h2 { font-size: 1.6rem; font-weight: 600; margin-bottom: 1.4rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--hairline);
+          border-radius: var(--radius); padding: 1.3rem 1.3rem 1.4rem; }
+  .card .dot { width: 34px; height: 34px; border-radius: 10px; display: flex;
+               align-items: center; justify-content: center; font-size: 1.05rem;
+               margin-bottom: .7rem; }
+  .card h3 { font-size: 1.02rem; margin-bottom: .3rem; }
+  .card p { font-size: .92rem; color: var(--ink2); }
+  .t-sleep { background: var(--sleep-tint); } .t-feed { background: var(--feed-tint); }
+  .t-diaper { background: var(--diaper-tint); }
+
+  .promise { background: var(--sleep-tint); border-radius: var(--radius);
+             padding: 2rem; text-align: center; }
+  .promise h2 { margin-bottom: .6rem; }
+  .promise p { max-width: 38rem; margin: 0 auto; color: var(--ink2); }
+
+  .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+             gap: 1rem; align-items: stretch; }
+  .plan { background: var(--surface); border: 1px solid var(--hairline);
+          border-radius: var(--radius); padding: 1.6rem; }
+  .plan.plus { border-color: var(--sleep); }
+  .plan .price { font-size: 1.7rem; font-weight: 700; margin: .4rem 0 .2rem; }
+  .plan .per { color: var(--ink3); font-size: .9rem; }
+  .plan ul { margin: 1rem 0 0 1.1rem; padding: 0; font-size: .93rem; color: var(--ink2); }
+  .plan li { margin: .35rem 0; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .04em;
+         text-transform: uppercase; color: var(--sleep-deep); background: var(--sleep-tint);
+         padding: .2rem .6rem; border-radius: 999px; }
+
+  .faq details { border-bottom: 1px solid var(--hairline); padding: .9rem 0; }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq p { margin-top: .5rem; color: var(--ink2); font-size: .95rem; }
+
+  footer.site { border-top: 1px solid var(--hairline); margin-top: 3rem;
+                padding: 2rem 0 3rem; color: var(--ink3); font-size: .9rem; }
+  footer.site a { color: var(--ink2); text-decoration: none; margin-right: 1.2rem; }
+  footer.site a:hover { color: var(--ink); }
+  .footlinks { margin-bottom: .8rem; }
+
+  @keyframes breathe { 0%,100% { opacity: .85; transform: scale(1); }
+                       50% { opacity: 1; transform: scale(1.06); } }
+  .companion { animation: breathe 4.5s ease-in-out infinite; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) { .companion { animation: none; } }
 </style>
 </head>
 <body>
-<h1>Emilio 🌿</h1>
-<p>Lugn koll på din bebis rytm — sömn, mat och blöjor, delat inom familjen.</p>
-<a href="integritetspolicy.html">Integritetspolicy / Privacy Policy</a>
-<a href="anvandarvillkor.html">Användarvillkor / Terms of Use</a>
-<p>Support: <a href="mailto:teo.ohlsson@gmail.com">teo.ohlsson@gmail.com</a></p>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand serif" href="./">Emilio&nbsp;🌿</a>
+    <nav>
+      <a href="#funktioner">Funktioner</a>
+      <a href="#pris">Pris</a>
+      <a href="#faq">Frågor</a>
+      <a href="mailto:teo.ohlsson@gmail.com">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <h1 class="serif">Lugn koll på din bebis rytm.</h1>
+      <p class="lead">Logga mat, sömn och blöjor med ett tryck — och se dygnet som en
+      levande ring i stället för en instrumentpanel. Byggd för den trötta föräldern
+      klockan 03, med en hand, i mörkret.</p>
+      <div class="cta">
+        <a class="btn primary" href="#pris">Se vad som ingår</a>
+        <a class="btn ghost" href="mailto:teo.ohlsson@gmail.com?subject=Emilio%20TestFlight">Bli testpilot</a>
+        <span class="soon">Snart på App Store för iPhone och Apple&nbsp;Watch.</span>
+      </div>
+    </div>
+    <div class="ringwrap">
+      <!-- Dygnsringen: tre banor (sömn/mat/blöja) runt en levande mitt -->
+      <svg class="ring" viewBox="0 0 340 340" role="img" aria-label="Dygnsringen — barnets dygn som en ring med sömn, mat och blöjor">
+        <g fill="none" stroke-linecap="round">
+          <!-- sömn (yttre, lila) -->
+          <circle cx="170" cy="170" r="140" stroke="var(--sleep-tint)" stroke-width="16"/>
+          <path d="M 170 30 A 140 140 0 0 1 291 100" stroke="var(--sleep)" stroke-width="16"/>
+          <path d="M 300 220 A 140 140 0 0 1 210 304" stroke="var(--sleep)" stroke-width="16"/>
+          <path d="M 60 270 A 140 140 0 0 1 32 190" stroke="var(--sleep)" stroke-width="16"/>
+          <!-- mat (mellan, orange) -->
+          <circle cx="170" cy="170" r="112" stroke="var(--feed-tint)" stroke-width="14"/>
+          <path d="M 218 69 A 112 112 0 0 1 262 122" stroke="var(--feed)" stroke-width="14"/>
+          <path d="M 279 195 A 112 112 0 0 1 246 252" stroke="var(--feed)" stroke-width="14"/>
+          <path d="M 128 274 A 112 112 0 0 1 84 240" stroke="var(--feed)" stroke-width="14"/>
+          <path d="M 60 150 A 112 112 0 0 1 84 100" stroke="var(--feed)" stroke-width="14"/>
+          <!-- blöja (inre, grön) -->
+          <circle cx="170" cy="170" r="86" stroke="var(--diaper-tint)" stroke-width="12"/>
+          <path d="M 214 96 A 86 86 0 0 1 244 130" stroke="var(--diaper)" stroke-width="12"/>
+          <path d="M 250 200 A 86 86 0 0 1 224 236" stroke="var(--diaper)" stroke-width="12"/>
+          <path d="M 110 240 A 86 86 0 0 1 88 205" stroke="var(--diaper)" stroke-width="12"/>
+        </g>
+        <circle class="companion" cx="170" cy="170" r="26" fill="var(--feed)" opacity=".9"/>
+        <circle class="companion" cx="170" cy="170" r="38" fill="var(--feed)" opacity=".18"/>
+        <text x="170" y="228" text-anchor="middle" fill="var(--ink2)"
+              font-size="13" font-family="-apple-system, sans-serif">35 m sedan mat</text>
+      </svg>
+    </div>
+  </div>
+
+  <section id="funktioner">
+    <h2 class="serif">Allt en trött förälder behöver — inget mer.</h2>
+    <div class="cards">
+      <div class="card"><div class="dot t-sleep">🌙</div>
+        <h3>Dygnsringen</h3>
+        <p>Barnets senaste 24 timmar som en lugn ring — sömn, mat och blöjor ritas in
+        där de hände. Ett ögonkast räcker.</p></div>
+      <div class="card"><div class="dot t-feed">👆</div>
+        <h3>Logga med ett tryck</h3>
+        <p>Plusknappen blommar ut i tre val. Ett tryck, klart — även med sovande bebis
+        på armen. Eller säg det: ”åt i tio minuter”.</p></div>
+      <div class="card"><div class="dot t-diaper">👨‍👩‍👧</div>
+        <h3>Dela med hela familjen</h3>
+        <p>Medförälder, mormor, barnvakt — upp till tio personer ser samma rytm live
+        och kan logga direkt. Perfekt vid lämning.</p></div>
+      <div class="card"><div class="dot t-sleep">🕰️</div>
+        <h3>Vakenfönster</h3>
+        <p>Ett mjukt förslag om när nästa sömn brukar landa — utifrån ålder och er
+        egen rytm, aldrig larmande. <em>Plus.</em></p></div>
+      <div class="card"><div class="dot t-feed">📖</div>
+        <h3>Nattboken</h3>
+        <p>Er första tid som växande bok: månadskapitel och ögonblick, skrivna ur er
+        egen logg. <em>Plus.</em></p></div>
+      <div class="card"><div class="dot t-diaper">🤖</div>
+        <h3>Fråga Emilio</h3>
+        <p>Trygga, källgrundade svar klockan 03 — AI:n körs helt på din telefon.
+        Ingenting om er natt lämnar enheten. <em>Plus.</em></p></div>
+      <div class="card"><div class="dot t-sleep">🌚</div>
+        <h3>Nattläge</h3>
+        <p>Ett dedikerat dovt läge för nattmatningarna — skonsamt för dina ögon och
+        för sömnigheten du vill behålla.</p></div>
+      <div class="card"><div class="dot t-feed">⌚️</div>
+        <h3>Klocka & widgets</h3>
+        <p>Logga från handleden, se ringen på hemskärmen och följ pågående sömn i
+        Dynamic Island.</p></div>
+      <div class="card"><div class="dot t-diaper">🔔</div>
+        <h3>Aldrig tjatig</h3>
+        <p>Påminnelser är helt frivilliga och tystnar på natten. Inga betyg, inga
+        jämförelser, ingen skuld.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="promise">
+      <h2 class="serif">Ert är alltid ert.</h2>
+      <p>Loggning, ringen, delning och <strong>hela er historik är gratis — för alltid</strong>.
+      Datan lagras krypterat inom EU, används aldrig för reklam och säljs aldrig.
+      AI-funktionerna körs på din enhet. Ni kan exportera eller radera allt, när som helst.</p>
+    </div>
+  </section>
+
+  <section id="pris">
+    <h2 class="serif">Enkelt pris, en Plus räcker för alla.</h2>
+    <div class="pricing">
+      <div class="plan">
+        <h3>Emilio</h3>
+        <div class="price">Gratis</div>
+        <div class="per">för alltid</div>
+        <ul>
+          <li>Obegränsad loggning av mat, sömn och blöjor</li>
+          <li>Dygnsringen och hela er historik</li>
+          <li>Delning med upp till 10 i hushållet</li>
+          <li>Nattläge, export, klocka & widgets</li>
+        </ul>
+      </div>
+      <div class="plan plus">
+        <span class="tag">14 dagar fritt för nya familjer</span>
+        <h3 style="margin-top:.6rem">Emilio Plus</h3>
+        <div class="price">399 kr<span style="font-size:1rem; font-weight:400">/år</span></div>
+        <div class="per">eller 89 kr/mån · en prenumeration låser upp hela hushållet</div>
+        <ul>
+          <li>Vakenfönster — mjuka sömnförslag</li>
+          <li>Lugna mönster & veckan i text</li>
+          <li>Nattboken — er tid som växande bok</li>
+          <li>Fråga Emilio & alla lugnande ljud</li>
+          <li>Syskon & tvillingar, varje barn för sig</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:1rem; font-size:.85rem; color:var(--ink3)">
+      Prenumerationen köps i appen via Apple, förnyas automatiskt och sägs upp när som
+      helst i dina Apple-inställningar. Exakt pris visas i App Store före köp.</p>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2 class="serif">Vanliga frågor</h2>
+    <details><summary>Kostar det något att börja?</summary>
+      <p>Nej. Nya familjer får dessutom hela Plus öppet i 14 dagar — utan kort och utan
+      att något förnyas av sig självt. Efteråt fortsätter loggningen, ringen, delningen
+      och hela historiken att vara gratis, för alltid.</p></details>
+    <details><summary>Hur funkar delningen med mormor eller barnvakten?</summary>
+      <p>Bjud in med en kod. Den som går med ser rytmen direkt — senaste sömnen, senaste
+      målet och hur mycket — och kan logga med ett tryck. Har någon i hushållet Plus
+      gäller det alla.</p></details>
+    <details><summary>Vart tar vår data vägen?</summary>
+      <p>Till er själva. Datan lagras krypterat inom EU (Stockholm), delas bara inom ert
+      hushåll och används aldrig för reklam. AI-funktionerna körs helt på din telefon.
+      Läs mer i <a href="integritetspolicy.html">integritetspolicyn</a>.</p></details>
+    <details><summary>Är Emilio medicinsk rådgivning?</summary>
+      <p>Nej. Emilio är ett pedagogiskt stöd som hjälper er förstå typiska rytmer och
+      känna er lugnare — aldrig diagnos eller behandling. Vid oro: kontakta alltid ert
+      barns vårdgivare.</p></details>
+    <details><summary>Väntar ni fortfarande?</summary>
+      <p>Öppna graviditetsläget — värktimer, kniptimer och lugn andning, helt utan konto,
+      tills bebisen kommer.</p></details>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="footlinks">
+      <a href="integritetspolicy.html">Integritetspolicy</a>
+      <a href="anvandarvillkor.html">Användarvillkor</a>
+      <a href="mailto:teo.ohlsson@gmail.com">teo.ohlsson@gmail.com</a>
+    </div>
+    © 2026 Emilio · Görs med omsorg i Sverige 🇸🇪
+  </div>
+</footer>
+
 </body>
 </html>
